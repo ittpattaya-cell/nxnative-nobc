@@ -301,6 +301,7 @@ jobs:
               "motionContentOffsetX", "motionContentOffsetY",
               "reactiveMaskContentOffsetX", "reactiveMaskContentOffsetY",
               "outputOffsetX", "outputOffsetY",
+              "outputResolutionMotionVectorsEnabled",
           )
 
           for path in Path(".").rglob("nvn_mtl.m"):
