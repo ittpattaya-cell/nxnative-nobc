@@ -3,6 +3,31 @@ name: NxNative - NX2Apple Updated IPA Builder
 on:
   workflow_dispatch:
     inputs:
+      game_url:
+        description: "Game URL (leave blank to use Secrets.Game_URL)"
+        required: false
+        type: string
+        default: ""
+      keys_url:
+        description: "Keys URL (leave blank to use Secrets.Keys_URL)"
+        required: false
+        type: string
+        default: ""
+      update_url:
+        description: "Update URL (optional, leave blank to use Secrets.Update_URL)"
+        required: false
+        type: string
+        default: ""
+      dlc_url:
+        description: "DLC URL (optional, leave blank to use Secrets.DLC_URL)"
+        required: false
+        type: string
+        default: ""
+      mod_url:
+        description: "Mod URL (optional, leave blank to use Secrets.MOD_URL)"
+        required: false
+        type: string
+        default: ""
       device:
         description: "Choose target chip / texture path"
         required: true
@@ -40,6 +65,20 @@ jobs:
     timeout-minutes: 360
 
     steps:
+      - name: Hide links in logs
+        env:
+          S_GAME: ${{ secrets.Game_URL }}
+          S_KEYS: ${{ secrets.Keys_URL }}
+          S_UPD: ${{ secrets.Update_URL }}
+          S_DLC: ${{ secrets.DLC_URL }}
+          S_MOD: ${{ secrets.MOD_URL }}
+        shell: bash
+        run: |
+          {
+            jq -r '.inputs.game_url // "", .inputs.keys_url // "", .inputs.update_url // "", .inputs.dlc_url // "", .inputs.mod_url // ""' "$GITHUB_EVENT_PATH" 2>/dev/null || true
+            printf '%s\n%s\n%s\n%s\n%s\n' "$S_GAME" "$S_KEYS" "$S_UPD" "$S_DLC" "$S_MOD"
+          } | tr ', ' '\n\n' | while IFS= read -r u; do [[ -z "$u" ]] || echo "::add-mask::$u"; done
+
       - name: Free up disk space before build
         shell: bash
         run: |
@@ -85,11 +124,11 @@ jobs:
 
       - name: Download game files, mod, and keys
         env:
-          GAME_URL: ${{ secrets.Game_URL }}
-          UPDATE_URL: ${{ secrets.Update_URL }}
-          DLC_URL: ${{ secrets.DLC_URL }}
-          KEYS_URL: ${{ secrets.Keys_URL }}
-          MOD_URL: ${{ secrets.MOD_URL }}
+          GAME_URL: ${{ inputs.game_url || secrets.Game_URL }}
+          UPDATE_URL: ${{ inputs.update_url || secrets.Update_URL }}
+          DLC_URL: ${{ inputs.dlc_url || secrets.DLC_URL }}
+          KEYS_URL: ${{ inputs.keys_url || secrets.Keys_URL }}
+          MOD_URL: ${{ inputs.mod_url || secrets.MOD_URL }}
         shell: bash
         run: |
           set -euo pipefail
